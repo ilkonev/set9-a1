@@ -1,13 +1,23 @@
-#include <iostream>
-#include <vector>
-#include <string>
+#pragma once
 
-int pivot(const std::vector<std::string>& v, int L, int i, int j, int k) {
-    auto isLess = [L](const std::string& a, const std::string& b) {
-        char ca = a[L];
-        char cb = b[L];
-        if (ca != cb) return ca < cb;
-        return a < b;
+#include <string>
+#include <utility>
+#include <vector>
+
+inline int pivot(const std::vector<std::string>& v, int L, int i, int j, int k, long long& cmp) {
+    auto isLess = [L, &cmp](const std::string& a, const std::string& b) {
+        ++cmp;
+        if (a[L] != b[L]) {
+            return a[L] < b[L];
+        }
+        const int n = std::min(a.size(), b.size());
+        for (int t = 0; t < n; ++t) {
+            ++cmp;
+            if (a[t] != b[t]) {
+                return a[t] < b[t];
+            }
+        }
+        return a.size() < b.size();
     };
     if ((isLess(v[i], v[j]) && isLess(v[j], v[k])) || (isLess(v[k], v[j]) && isLess(v[j], v[i]))) {
         return j;
@@ -18,7 +28,7 @@ int pivot(const std::vector<std::string>& v, int L, int i, int j, int k) {
     return k;
 }
 
-std::vector<std::string> quickSort(std::vector<std::string>& mas, int L) {
+inline std::vector<std::string> quickSort(std::vector<std::string>& mas, int L, long long& cmp) {
     if (mas.size() <= 1) {
         return mas;
     }
@@ -38,7 +48,7 @@ std::vector<std::string> quickSort(std::vector<std::string>& mas, int L) {
         return excl;
     }
 
-    const int pi = pivot(ost_mas, L, 0, ost_mas.size() / 2, ost_mas.size() - 1);
+    const int pi = pivot(ost_mas, L, 0, ost_mas.size() / 2, ost_mas.size() - 1, cmp);
     std::string p = mas[pi];
 
     std::vector<std::string> less;
@@ -46,18 +56,20 @@ std::vector<std::string> quickSort(std::vector<std::string>& mas, int L) {
     std::vector<std::string> greater;
 
     for (int i = 0; i < ost_mas.size(); ++i) {
+        ++cmp;
         if (ost_mas[i][L] < p[L]) {
             less.push_back(mas[i]);
         } else if (ost_mas[i][L] > p[L]) {
+            ++cmp;
             greater.push_back(mas[i]);
         } else {
             equal.push_back(mas[i]);
         }
     }
 
-    less = quickSort(less, L);
-    equal = quickSort(equal, L + 1);
-    greater = quickSort(greater, L);
+    less = quickSort(less, L, cmp);
+    equal = quickSort(equal, L + 1, cmp);
+    greater = quickSort(greater, L, cmp);
 
     std::vector<std::string> result;
     result.reserve(excl.size() + less.size() + equal.size() + greater.size());
@@ -68,18 +80,7 @@ std::vector<std::string> quickSort(std::vector<std::string>& mas, int L) {
     return result;
 }
 
-int main() {
-    int n = 0;
-    std::cin >> n;
-
-    std::vector<std::string> mas(n);
-
-    for (int i = 0; i < n; ++i) {
-        std::cin >> mas[i];
-    }
-
-    const std::vector<std::string> result = quickSort(mas, 0);
-    for (int i = 0; i < result.size(); ++i) {
-        std::cout << result[i] << '\n';
-    }
+inline std::pair<std::vector<std::string>, long long> quickSort(std::vector<std::string> mas) {
+    long long cmp = 0;
+    return {quickSort(mas, 0, cmp), cmp};
 }

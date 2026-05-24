@@ -1,9 +1,13 @@
-#include <iostream>
-#include <string>
-#include <vector>
-#include <array>
+#pragma once
 
-std::vector<std::string> msbRadixSort(std::vector<std::string> mas, int L) {
+#include "a1q.h"
+
+#include <array>
+#include <string>
+#include <utility>
+#include <vector>
+
+inline std::vector<std::string> msbRadixSortWithQuickSort(std::vector<std::string> mas, int L, long long& cmp) {
     if (mas.size() <= 1) {
         return mas;
     }
@@ -21,6 +25,15 @@ std::vector<std::string> msbRadixSort(std::vector<std::string> mas, int L) {
 
     if (ost_mas.size() == 0) {
         return excl;
+    }
+
+    if (ost_mas.size() < 74) {
+        std::vector<std::string> ost_mas_sort = quickSort(ost_mas, L, cmp);
+        std::vector<std::string> result;
+        result.reserve(excl.size() + ost_mas_sort.size());
+        result.insert(result.end(), excl.begin(), excl.end());
+        result.insert(result.end(), ost_mas_sort.begin(), ost_mas_sort.end());
+        return result;
     }
 
     constexpr int N = 256;
@@ -51,7 +64,7 @@ std::vector<std::string> msbRadixSort(std::vector<std::string> mas, int L) {
         const int e = (i + 1 < N) ? pos[i + 1] : static_cast<int>(ost_mas.size());
         if (e - s > 0) {
             const std::vector<std::string> equals(out.begin() + s, out.begin() + e);
-            std::vector<std::string> equalSort = msbRadixSort(equals, L + 1);
+            std::vector<std::string> equalSort = msbRadixSortWithQuickSort(equals, L + 1, cmp);
             result.insert(result.end(), equalSort.begin(), equalSort.end());
         }
     }
@@ -59,18 +72,7 @@ std::vector<std::string> msbRadixSort(std::vector<std::string> mas, int L) {
     return result;
 }
 
-int main() {
-    int n = 0;
-    std::cin >> n;
-
-    std::vector<std::string> mas(n);
-
-    for (int i = 0; i < n; ++i) {
-        std::cin >> mas[i];
-    }
-
-    std::vector<std::string> result = msbRadixSort(mas, 0);
-    for (int i = 0; i < result.size(); ++i) {
-        std::cout << result[i] << '\n';
-    }
+inline std::pair<std::vector<std::string>, long long> msbRadixSortWithQuickSort(std::vector<std::string> mas) {
+    long long cmp = 0;
+    return {msbRadixSortWithQuickSort(mas, 0, cmp), cmp};
 }

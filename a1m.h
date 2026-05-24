@@ -1,11 +1,14 @@
-#include <iostream>
+#pragma once
+
 #include <string>
+#include <utility>
 #include <vector>
 
-std::pair<char, int> lcpCompare(std::string const& s1, std::string const& s2, int k) {
+inline std::pair<char, int> lcpCompare(std::string const& s1, std::string const& s2, int k, long long& cmp) {
     int i = k;
     const int min_len_s = std::min(s1.length(), s2.length());
     while (i < min_len_s and s1[i] == s2[i]) {
+        ++cmp;
         ++i;
     }
 
@@ -20,6 +23,7 @@ std::pair<char, int> lcpCompare(std::string const& s1, std::string const& s2, in
         }
         return {'>', i};
     } else {
+        ++cmp;
         if (s1[i] < s2[i]) {
             return {'<', i};
         }
@@ -27,8 +31,8 @@ std::pair<char, int> lcpCompare(std::string const& s1, std::string const& s2, in
     }
 }
 
-std::vector<std::pair<std::string, int>> merge(const std::vector<std::pair<std::string, int>>& mas1,
-    const std::vector<std::pair<std::string, int>>& mas2) {
+inline std::vector<std::pair<std::string, int>> merge(const std::vector<std::pair<std::string, int>>& mas1,
+    const std::vector<std::pair<std::string, int>>& mas2, long long& cmp) {
     int i = 0;
     int j = 0;
 
@@ -45,7 +49,8 @@ std::vector<std::pair<std::string, int>> merge(const std::vector<std::pair<std::
             result.push_back(mas2_copy[j]);
             ++j;
         } else {
-            const std::pair<char, int> lcp = lcpCompare(mas1_copy[i].first, mas2_copy[j].first, mas1_copy[i].second);
+            const std::pair<char, int> lcp =
+                lcpCompare(mas1_copy[i].first, mas2_copy[j].first, mas1_copy[i].second, cmp);
 
             if (lcp.first == '<') {
                 result.push_back(mas1_copy[i]);
@@ -75,31 +80,26 @@ std::vector<std::pair<std::string, int>> merge(const std::vector<std::pair<std::
     return result;
 }
 
-
-std::vector<std::pair<std::string, int>> mergeSort(std::vector<std::string>& mas, int l, int r) {
+inline std::vector<std::pair<std::string, int>> mergeSort(std::vector<std::string>& mas, int l, int r, long long& cmp) {
     if (l == r) {
         return {{mas[l], 0}};
     }
 
     const int m = (l + r) / 2;
-    const std::vector<std::pair<std::string, int>> left = mergeSort(mas, l, m);
-    const std::vector<std::pair<std::string, int>> right = mergeSort(mas, m + 1, r);
-    return merge(left, right);
+    const std::vector<std::pair<std::string, int>> left = mergeSort(mas, l, m, cmp);
+    const std::vector<std::pair<std::string, int>> right = mergeSort(mas, m + 1, r, cmp);
+    return merge(left, right, cmp);
 }
 
-int main() {
-    int n = 0;
-    std::cin >> n;
-
-    std::vector<std::string> mas(n);
-
-    for (int i = 0; i < n; ++i) {
-        std::cin >> mas[i];
+inline std::pair<std::vector<std::string>, long long> mergeSort(std::vector<std::string> mas) {
+    long long cmp = 0;
+    if (mas.empty()) {
+        return {mas, cmp};
     }
-
-    std::vector<std::pair<std::string, int>> result = mergeSort(mas, 0, n - 1);
-
-    for (int i = 0; i < result.size(); ++i) {
-        std::cout << result[i].first << '\n';
+    std::vector<std::pair<std::string, int>> sorted = mergeSort(mas, 0, mas.size() - 1, cmp);
+    std::vector<std::string> result(sorted.size());
+    for (int i = 0; i < sorted.size(); ++i) {
+        result[i] = sorted[i].first;
     }
+    return {result, cmp};
 }
